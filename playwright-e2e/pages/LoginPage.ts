@@ -3,12 +3,14 @@ import { Locator, Page } from "@playwright/test";
 import { UserType } from "../support/UserType";
 
 export default class LoginPage extends BasePage {
+    private readonly nomisAccountSignIn: Locator
     private readonly signInButton: Locator
     private readonly inputUserName: Locator
     private readonly inputPassword: Locator
 
     constructor(page: Page) {
         super(page)
+        this.nomisAccountSignIn = page.getByRole('link', { name: 'Sign in with a NOMIS' })
         this.signInButton = page.getByRole('button', { name: 'Sign in' })
         this.inputUserName = page.locator('input[id$=username]')
         this.inputPassword = page.locator('input[id$=password]')
@@ -18,6 +20,7 @@ export default class LoginPage extends BasePage {
     }
 
     async signInWith(userName: UserType): Promise<void> {
+        await this.nomisAccountSignIn.click()
         await this.inputUserName.fill(await this.getUserName(userName))
         await this.inputPassword.fill(process.env.PASSWORD || '')
         await this.signInButton.click()
